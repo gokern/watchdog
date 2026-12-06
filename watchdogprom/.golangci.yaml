@@ -36,6 +36,46 @@ linters:
             - github.com/gokern/watchdog
             - github.com/prometheus/client_golang
             - github.com/stretchr/testify
+    revive:
+      # The revive defaults, with the two naming rules tightened: a receiver is
+      # one or two letters, and initialisms keep one case.
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: empty-block
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: errorf
+        - name: exported
+        - name: increment-decrement
+        - name: indent-error-flow
+        - name: package-comments
+        - name: package-directory-mismatch
+        - name: package-naming
+        - name: range
+        - name: receiver-naming
+          arguments:
+            - maxLength: 2
+        - name: redefines-builtin-id
+        - name: superfluous-else
+        - name: time-naming
+        - name: unexported-return
+        - name: unreachable-code
+        - name: unused-parameter
+        - name: unused-receiver
+        - name: var-declaration
+        - name: var-naming
+          arguments:
+            - []
+            - ["VM", "CORS"]
+    testpackage:
+      # A test file in the package under test is a sanctioned form only as
+      # export_test.go, or under a `//nolint:testpackage` that names the
+      # unexported subject.
+      skip-regexp: '(^|/)export_test\.go$'
     varnamelen:
       # Short names are allowed where the type says what the value is. Anything
       # whose type does not carry that weight gets a full name in the code.
