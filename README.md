@@ -163,23 +163,31 @@ w.Track("invoice_consumer",
 ## Choosing the window
 
 The window is the most expensive number in this package: too tight and you restart a
-healthy process, too loose and a wedge sits there unreported. Guess it once at the
-composition root and nothing will ever tell you the guess was wrong — which is why every
-track measures its own high-water marks.
+healthy process, too loose and a wedge sits there unreported. Derive it from the loop it
+watches, in the same place the loop's bounds are set, so the two cannot drift apart.
 
-`Status.PeakSilence` is the largest gap ever observed between two completions, and
-`Status.PeakUnit` the longest a unit has ever taken. Run under real load, read them, then
-size against what actually happened:
+For `MaxSilence` the window must cover the whole legitimate interval between two proofs:
 
 ```
-window = observed peak + headroom for the worst legitimate case
+window = wait before the next run
+       + worst-case execution of one unit
+       + every deliberate wait the loop can add, retries included
+       + margin for scheduler, GC and load jitter
 ```
 
-For `MaxSilence` the peak must cover the whole legitimate interval between two proofs: the
-wait before the next run, plus worst-case execution, plus backoff and retries, plus
-scheduler, GC and load jitter. It is not the handler's latency budget. For `NoStuckUnit`
+A wait that is jittered counts at its upper bound, and a unit counts at the deadline it is
+given, not at its typical latency. It is not the handler's latency budget. For `NoStuckUnit`
 the bound is a unit's outer limit, so it belongs somewhere above your p99.9 and below what
 the caller's own timeout would allow.
+
+Then validate the derivation against what really happens, because a derivation can leave a
+wait out. Every track measures its own high-water marks: `Status.PeakSilence` is the largest
+gap ever observed between two completions, and `Status.PeakUnit` the longest a unit has ever
+taken. Run under real load and read them. A peak close to the window, or above it, means the
+derivation is missing something; fix the derivation, not the margin. A peak far below the
+window is normal, since the window is the worst legitimate case and not the typical one. Do
+not size a window from a peak alone: it reflects only the load you happened to see, and the
+rare worst case is exactly what the window exists to cover.
 
 The sample matters as much as the peak. `Silence` is read at the moment you ask, so a gap
 that opens and closes between two scrapes leaves no trace anywhere except `PeakSilence`.
@@ -236,7 +244,7 @@ livenessProbe:
 
 Worst case to restart = your window + `periodSeconds` × `failureThreshold`. The threshold
 absorbs a dropped scrape; it is not a second opinion about the window. If you catch yourself
-raising both, raise only the window, and use the peaks to justify the number.
+raising both, fix the derivation of the window, and use the peaks to check it.
 
 ## Concurrency
 
@@ -367,7 +375,7 @@ Readiness is a separate question and this is not it. A wedged strand should stop
 process, because shedding its traffic leaves the wedge exactly where it was. Draining
 belongs to readiness too: liveness keeps answering while readiness stops.
 
-The peaks are for sizing a window and for nothing else. A unit's duration is recorded only
+The peaks are for checking a derived window and for nothing else. A unit's duration is recorded only
 where a predicate already needed it, so `PeakUnit` will not stand in for a latency metric.
 
 ## Releasing

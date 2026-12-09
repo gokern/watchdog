@@ -186,7 +186,7 @@ type Status struct {
 	// age rounded down to nothing.
 	Oldest time.Duration
 	// PeakSilence is the largest gap ever observed between two completed
-	// units. It is what a window should be sized against, because Silence
+	// units. It is what a derived window is checked against, because Silence
 	// alone is a sample: a gap that opens and closes between two reads of a
 	// Snapshot is invisible to everything except this.
 	PeakSilence time.Duration
