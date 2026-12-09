@@ -64,7 +64,7 @@ type Track struct {
 	seen      atomic.Bool
 	overflows atomic.Int64
 
-	// peakSilence and peakUnit are high-water marks kept for sizing, not for
+	// peakSilence and peakUnit are high-water marks kept for validating a window, not for
 	// the predicates. See Status for how they are meant to be read.
 	peakSilence atomic.Int64
 	peakUnit    atomic.Int64
@@ -112,8 +112,9 @@ func newTrack(w *Watchdog, name string, opts ...TrackOption) *Track {
 // that drives itself and returns control on a bounded interval.
 //
 // The window is the longest legitimate interval between two proofs: the wait
-// before the next run, plus the worst-case execution, plus backoff and
-// retries, plus scheduler, GC and load jitter. It is not a handler's budget.
+// before the next run, plus the worst-case execution, plus every deliberate
+// wait the loop can add, retries included, plus scheduler, GC and load
+// jitter. Derive it from the loop's own bounds; it is not a handler's budget.
 func MaxSilence(window time.Duration) TrackOption {
 	return func(t *Track) {
 		if window <= 0 {
