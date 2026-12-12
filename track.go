@@ -64,8 +64,9 @@ type Track struct {
 	seen      atomic.Bool
 	overflows atomic.Int64
 
-	// peakSilence and peakUnit are high-water marks kept for validating a window, not for
-	// the predicates. See Status for how they are meant to be read.
+	// peakSilence and peakUnit are high-water marks kept for validating a
+	// window, not for the predicates. See Status for how they are meant to be
+	// read.
 	peakSilence atomic.Int64
 	peakUnit    atomic.Int64
 

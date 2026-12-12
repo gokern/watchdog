@@ -375,8 +375,9 @@ Readiness is a separate question and this is not it. A wedged strand should stop
 process, because shedding its traffic leaves the wedge exactly where it was. Draining
 belongs to readiness too: liveness keeps answering while readiness stops.
 
-The peaks are for checking a derived window and for nothing else. A unit's duration is recorded only
-where a predicate already needed it, so `PeakUnit` will not stand in for a latency metric.
+The peaks are for checking a derived window and for nothing else. A unit's duration is
+recorded only where a predicate already needed it, so `PeakUnit` will not stand in for a
+latency metric.
 
 ## Releasing
 
